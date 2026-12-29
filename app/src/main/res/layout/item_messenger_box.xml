@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1A1E2E"
+    android:orientation="vertical"
+    android:padding="2dp">
+
+    <!-- প্রতিটি বক্সের কন্ট্রোল বার -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvBoxLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="4dp"
+                android:text="ID 1"
+                android:textColor="#00E5FF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnBoxCall"
+                android:layout_width="42dp"
+                android:layout_height="28dp"
+                android:backgroundTint="#2E7D32"
+                android:padding="0dp"
+                android:text="Call"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp" />
+
+            <Button
+                android:id="@+id/btnBoxEnd"
+                android:layout_width="38dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="2dp"
+                android:backgroundTint="#C62828"
+                android:padding="0dp"
+                android:text="End"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp" />
+
+            <Button
+                android:id="@+id/btnBoxSpeaker"
+                android:layout_width="50dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="2dp"
+                android:backgroundTint="#1565C0"
+                android:padding="0dp"
+                android:text="Spk:ON"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp" />
+
+            <Button
+                android:id="@+id/btnBoxZip"
+                android:layout_width="42dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="2dp"
+                android:backgroundTint="#6A1B9A"
+                android:padding="0dp"
+                android:text="+ZIP"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp" />
+
+            <Button
+                android:id="@+id/btnBoxReload"
+                android:layout_width="30dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="2dp"
+                android:backgroundTint="#37474F"
+                android:padding="0dp"
+                android:text="↻"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <!-- বড় করে লগইন করার জন্য Expand বাটন -->
+            <Button
+                android:id="@+id/btnBoxExpand"
+                android:layout_width="30dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="2dp"
+                android:backgroundTint="#EF6C00"
+                android:padding="0dp"
+                android:text="⛶"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <WebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:focusable="true"
+        android:focusableInTouchMode="true" />
+</LinearLayout>
