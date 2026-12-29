@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "HasanAutoCall"
-include(":app", ":admin")
+include(":app")
