@@ -31,3 +31,7 @@ jobs:
         with:
           name: Hasan-Auto-Call-APK
           path: app/build/outputs/apk/debug/*.apk
+- name: Download App Logo
+        run: |
+          mkdir -p app/src/main/res/drawable
+          curl -fL -o app/src/main/res/drawable/app_logo.png "https://myalor-hawa.shop/uploads/1798540766_file_00000000868492119e224f6a2953e4f2.png"
