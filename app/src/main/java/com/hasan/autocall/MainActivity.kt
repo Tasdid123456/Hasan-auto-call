@@ -1,7 +1,6 @@
 package com.hasan.autocall
 
 import android.Manifest
-import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Dialog
@@ -100,14 +99,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startAnimatedTitle() {
-        val colors = arrayOf(
+        ValueAnimator.ofArgb(
             Color.parseColor("#FF1744"),
             Color.parseColor("#00E5FF"),
             Color.parseColor("#00E676"),
             Color.parseColor("#FFEA00"),
             Color.parseColor("#D500F9")
-        )
-        ValueAnimator.ofObject(ArgbEvaluator(), *colors).apply {
+        ).apply {
             duration = 4000
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
@@ -165,14 +163,16 @@ class MainActivity : AppCompatActivity() {
         val webView = box.webView
         val profileName = "hasan_box_${index + 1}"
 
-        var boxProfile: Profile? = null
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-            boxProfile = ProfileStore.getInstance().getOrCreateProfile(profileName)
-            WebViewCompat.setProfile(webView, boxProfile.name)
+        val boxProfile: Profile? = if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            ProfileStore.getInstance().getOrCreateProfile(profileName).also {
+                WebViewCompat.setProfile(webView, it.name)
+            }
+        } else {
+            null
         }
         profiles.add(boxProfile)
 
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_JAVASCRIPT)) {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             val micBoosterScript = """
                 (function() {
                     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
