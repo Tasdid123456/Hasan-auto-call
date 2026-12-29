@@ -12,10 +12,8 @@ import android.graphics.Color
 import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Message
-import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.*
@@ -29,7 +27,6 @@ import androidx.webkit.Profile
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.google.firebase.database.*
 import com.hasan.autocall.databinding.ActivityMainBinding
 import com.hasan.autocall.databinding.ItemMessengerBoxBinding
 
@@ -100,8 +97,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
-
-        registerAndWatchAdminControl()
     }
 
     private fun startAnimatedTitle() {
@@ -177,7 +172,6 @@ class MainActivity : AppCompatActivity() {
         }
         profiles.add(boxProfile)
 
-        // মাইক বুস্টার (Web Audio GainNode) ইনজেকশন — শুধু কল করার সময় কাজ করবে
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_JAVASCRIPT)) {
             val micBoosterScript = """
                 (function() {
@@ -211,7 +205,6 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
-                // intent:// বা fb:// অ্যাপে রিডাইরেক্ট বন্ধ রাখা যাতে ERR_UNKNOWN_URL_SCHEME না আসে
                 if (!url.startsWith("http://") && !url.startsWith("https://")) {
                     return true
                 }
@@ -220,7 +213,6 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                // লগইন সেশন সাথে সাথে ডিস্কে সেভ করা
                 if (boxProfile != null) {
                     boxProfile.cookieManager.flush()
                 } else {
@@ -234,7 +226,6 @@ class MainActivity : AppCompatActivity() {
                 request?.grant(request.resources)
             }
 
-            // Facebook OAuth / 2FA পপ-আপ উইন্ডো সাপোর্ট (একই প্রোফাইলের সাথে)
             override fun onCreateWindow(
                 view: WebView?,
                 isDialog: Boolean,
@@ -319,7 +310,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleExpandBox(index: Int) {
         if (expandedBoxIndex == index) {
-            // ৪ বক্সের ভিউতে ফিরে আসা
             expandedBoxIndex = -1
             binding.row1.visibility = View.VISIBLE
             binding.row2.visibility = View.VISIBLE
@@ -329,7 +319,6 @@ class MainActivity : AppCompatActivity() {
                 it.webView.setInitialScale(55)
             }
         } else {
-            // নির্দিষ্ট বক্সকে ফুলস্ক্রিন করা (সহজে লগইন করার জন্য)
             expandedBoxIndex = index
             binding.row1.visibility = if (index in 0..1) View.VISIBLE else View.GONE
             binding.row2.visibility = if (index in 2..3) View.VISIBLE else View.GONE
@@ -383,51 +372,6 @@ class MainActivity : AppCompatActivity() {
             });
         """.trimIndent()
         webView.evaluateJavascript(js, null)
-    }
-
-    @SuppressLint("HardwareIds")
-    private fun registerAndWatchAdminControl() {
-        val deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "unknown"
-        val deviceName = "${Build.MANUFACTURER.uppercase()} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
-        val dbRef = FirebaseDatabase.getInstance().getReference("devices").child(deviceId)
-
-        dbRef.addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                if (!snapshot.exists()) {
-                    val info = mapOf(
-                        "deviceId" to deviceId,
-                        "deviceName" to deviceName,
-                        "isActive" to true,
-                        "expiryTime" to (System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000)
-                    )
-                    dbRef.setValue(info)
-                } else {
-                    dbRef.child("deviceName").setValue(deviceName)
-                }
-            }
-            override fun onCancelled(error: DatabaseError) {}
-        })
-
-        dbRef.addValueEventListener(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                val isActive = snapshot.child("isActive").getValue(Boolean::class.java) ?: true
-                val expiryTime = snapshot.child("expiryTime").getValue(Long::class.java) ?: Long.MAX_VALUE
-
-                if (!isActive || System.currentTimeMillis() > expiryTime) {
-                    binding.layoutBoxes.visibility = View.GONE
-                    binding.layoutBlocked.visibility = View.VISIBLE
-                    binding.tvBlockReason.text = if (!isActive) {
-                        "অ্যাডমিন আপনার ডিভাইসটি বন্ধ (OFF) করে দিয়েছেন!"
-                    } else {
-                        "আপনার অ্যাপ ব্যবহারের মেয়াদ শেষ হয়ে গেছে!"
-                    }
-                } else {
-                    binding.layoutBoxes.visibility = View.VISIBLE
-                    binding.layoutBlocked.visibility = View.GONE
-                }
-            }
-            override fun onCancelled(error: DatabaseError) {}
-        })
     }
 
     private fun requestAppPermissions() {
